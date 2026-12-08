@@ -2,9 +2,14 @@ using UnityEngine;
 using UnityEngine.AI;
 using Unity.VisualScripting;
 using UnityEngine.SceneManagement;
+using NUnit.Framework.Constraints;
 
 public class GhostAi : MonoBehaviour
 {
+
+    private ParticleSystem shimmerParticles;
+
+    private Color originalColor;
 
     public float wanderingRadius = 20f;
     private NavMeshAgent agent;
@@ -28,6 +33,13 @@ public class GhostAi : MonoBehaviour
        agent = GetComponent<NavMeshAgent>();
         PickNewDestination();
         //gives ghost its first random destination when the game starts.
+
+        shimmerParticles = GetComponentInChildren<ParticleSystem>();
+        if(shimmerParticles != null )
+        {
+            originalColor = shimmerParticles.main.startColor.color;
+            //set color to the current color of the ghosts particles, green.
+        }
     }   
 
     void Update()
@@ -130,6 +142,9 @@ public class GhostAi : MonoBehaviour
         if(distanceToHouse <= 2f)
         { // when ghost is within 2 meters of house point it changes state back to wander
             currentState = GhostState.Wander;
+            SetParticleColor(originalColor);
+            //sets ghost particle back to green
+
             PickNewDestination();
         }
     }
@@ -154,7 +169,6 @@ public class GhostAi : MonoBehaviour
             RaycastHit hit;
             if(Physics.Raycast(rayOrigin , direction * 0.6f, out hit, sightRange))
             {
-                Debug.Log("Ghost ray hit: " + hit.transform.name);
                 if (hit.transform == player || hit.transform.IsChildOf(player))
                 {
                     return true;
@@ -163,7 +177,7 @@ public class GhostAi : MonoBehaviour
             }
             else
             {
-                Debug.Log("Ghost ray hit NOTHING. Distance: " + distanceToPlayer);
+                return false;
             }
 
         }
@@ -178,6 +192,20 @@ public class GhostAi : MonoBehaviour
         if (currentState == GhostState.Wander || currentState == GhostState.Chase)
         {
             currentState = GhostState.ReturnToHouse;
+        }
+
+        SetParticleColor(Color.red);
+        //changes ghost particles to red when i eat a cherry.
+    }
+
+   
+    void SetParticleColor(Color newColor)
+    {
+        if(shimmerParticles != null)
+        {
+            var main = shimmerParticles.main;
+            main.startColor = newColor;
+            //to grab the main module then change the color of it.
         }
     }
 
